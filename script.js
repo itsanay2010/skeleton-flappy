@@ -1,4 +1,4 @@
-// ==================== GAME CONFIGURATION ====================
+// ==================== CONFIG ====================
 
 const CONFIG = {
     WIDTH: 800,
@@ -12,51 +12,15 @@ const CONFIG = {
     MAX_FALL_SPEED: 12,
 };
 
-// ==================== BAT SKINS ====================
+// ==================== SKINS ====================
 
 const SKINS = {
-    skeleton: {
-        name: 'Skeleton Bat',
-        price: 0,
-        color: '#ffffff',
-        eyeColor: '#00ff41',
-        wingColor: '#cccccc',
-    },
-    demon: {
-        name: 'Red Demon Bat',
-        price: 50,
-        color: '#ff0000',
-        eyeColor: '#ffff00',
-        wingColor: '#cc0000',
-    },
-    ghost: {
-        name: 'Ghost Bat',
-        price: 75,
-        color: '#e6e6fa',
-        eyeColor: '#6b0080',
-        wingColor: '#d0d0f0',
-    },
-    pumpkin: {
-        name: 'Pumpkin Bat',
-        price: 60,
-        color: '#ff8c00',
-        eyeColor: '#000000',
-        wingColor: '#ff6b00',
-    },
-    vampire: {
-        name: 'Vampire Bat',
-        price: 80,
-        color: '#1a1a1a',
-        eyeColor: '#ff0000',
-        wingColor: '#2a2a2a',
-    },
-    neon: {
-        name: 'Neon Skeleton',
-        price: 100,
-        color: '#00ff00',
-        eyeColor: '#0099ff',
-        wingColor: '#00ffff',
-    },
+    skeleton: { name: 'Skeleton Bat', price: 0, color: '#ffffff', eyeColor: '#00ff41', wingColor: '#cccccc' },
+    demon: { name: 'Red Demon Bat', price: 50, color: '#ff0000', eyeColor: '#ffff00', wingColor: '#cc0000' },
+    ghost: { name: 'Ghost Bat', price: 75, color: '#e6e6fa', eyeColor: '#6b0080', wingColor: '#d0d0f0' },
+    pumpkin: { name: 'Pumpkin Bat', price: 60, color: '#ff8c00', eyeColor: '#000000', wingColor: '#ff6b00' },
+    vampire: { name: 'Vampire Bat', price: 80, color: '#1a1a1a', eyeColor: '#ff0000', wingColor: '#2a2a2a' },
+    neon: { name: 'Neon Skeleton', price: 100, color: '#00ff00', eyeColor: '#0099ff', wingColor: '#00ffff' },
 };
 
 // ==================== GAME STATE ====================
@@ -72,14 +36,12 @@ let gameState = {
     selectedSkin: localStorage.getItem('selectedSkin') || 'skeleton',
 };
 
-// ==================== CANVAS SETUP ====================
+// ==================== CANVAS ====================
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-canvas.width = CONFIG.WIDTH;
-canvas.height = CONFIG.HEIGHT;
 
-// ==================== PLAYER OBJECT ====================
+// ==================== PLAYER ====================
 
 let player = {
     x: 100,
@@ -119,7 +81,7 @@ let player = {
         ctx.arc(0, -8, 8, 0, Math.PI * 2);
         ctx.fill();
 
-        // Eyes with glow
+        // Eyes
         ctx.fillStyle = skin.eyeColor;
         ctx.shadowColor = skin.eyeColor;
         ctx.shadowBlur = 15;
@@ -142,17 +104,14 @@ let player = {
         }
 
         ctx.restore();
-
-        // Update wing rotation
         this.wingRotation += this.wingSpeed;
 
-        // Draw particles
+        // Particles
         this.particles.forEach((p, i) => {
             p.x += p.vx;
             p.y += p.vy;
             p.vy += 0.1;
             p.life -= 0.02;
-
             if (p.life <= 0) {
                 this.particles.splice(i, 1);
             } else {
@@ -176,7 +135,6 @@ let player = {
         this.velocity = Math.min(this.velocity, CONFIG.MAX_FALL_SPEED);
         this.y += this.velocity;
         this.wingSpeed = Math.max(0.1, this.wingSpeed - 0.02);
-
         if (this.y - this.height / 2 < 0) {
             this.y = this.height / 2;
             this.velocity = 0;
@@ -202,19 +160,17 @@ class Obstacle {
         this.type = Math.floor(Math.random() * 4);
     }
 
-    update() {
-        this.x -= CONFIG.PIPE_SPEED;
-    }
+    update() { this.x -= CONFIG.PIPE_SPEED; }
 
     draw() {
-        this.drawPipe(0, this.gapStart, this.type);
-        this.drawPipe(this.gapEnd, CONFIG.HEIGHT - this.gapEnd, this.type);
+        this.drawPipe(0, this.gapStart);
+        this.drawPipe(this.gapEnd, CONFIG.HEIGHT - this.gapEnd);
         if (!this.coinCollected) this.drawCoin();
     }
 
-    drawPipe(y, height, type) {
+    drawPipe(y, height) {
         const colors = ['#8B0000', '#FF8C00', '#000000', '#00AA00'];
-        const color = colors[type];
+        const color = colors[this.type];
         ctx.fillStyle = color;
         ctx.shadowColor = color;
         ctx.shadowBlur = 15;
@@ -225,10 +181,7 @@ class Obstacle {
     }
 
     drawCoin() {
-        const distance = Math.hypot(
-            player.x - this.coinX,
-            player.y - this.coinY
-        );
+        const distance = Math.hypot(player.x - this.coinX, player.y - this.coinY);
         const pulse = Math.sin(Date.now() * 0.01) * 0.5 + 1;
         const size = 8 * pulse;
         ctx.fillStyle = '#FFD700';
@@ -257,17 +210,11 @@ class Obstacle {
         }
     }
 
-    isOffScreen() {
-        return this.x + this.width < 0;
-    }
+    isOffScreen() { return this.x + this.width < 0; }
 
-    checkCollision(player) {
-        return (
-            player.x + player.width / 2 > this.x &&
-            player.x - player.width / 2 < this.x + this.width &&
-            (player.y - player.height / 2 < this.gapStart ||
-                player.y + player.height / 2 > this.gapEnd)
-        );
+    checkCollision(p) {
+        return (p.x + p.width / 2 > this.x && p.x - p.width / 2 < this.x + this.width &&
+                (p.y - p.height / 2 < this.gapStart || p.y + p.height / 2 > this.gapEnd));
     }
 }
 
@@ -278,12 +225,8 @@ function createFlapParticles(x, y) {
     const eyeRGB = hexToRgb(skin.eyeColor);
     for (let i = 0; i < 4; i++) {
         player.particles.push({
-            x, y,
-            vx: (Math.random() - 0.5) * 4,
-            vy: (Math.random() - 0.5) * 3,
-            size: Math.random() * 3 + 2,
-            life: 1,
-            color: eyeRGB,
+            x, y, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 3,
+            size: Math.random() * 3 + 2, life: 1, color: eyeRGB,
         });
     }
 }
@@ -292,43 +235,35 @@ function createCoinParticles(x, y) {
     for (let i = 0; i < 8; i++) {
         const angle = (i / 8) * Math.PI * 2;
         player.particles.push({
-            x, y,
-            vx: Math.cos(angle) * 3,
-            vy: Math.sin(angle) * 3,
-            size: Math.random() * 4 + 2,
-            life: 1,
-            color: { r: 255, g: 215, b: 0 },
+            x, y, vx: Math.cos(angle) * 3, vy: Math.sin(angle) * 3,
+            size: Math.random() * 4 + 2, life: 1, color: { r: 255, g: 215, b: 0 },
         });
     }
 }
 
 function hexToRgb(hex) {
     const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    return result ? {
-        r: parseInt(result[1], 16),
-        g: parseInt(result[2], 16),
-        b: parseInt(result[3], 16),
-    } : { r: 0, g: 255, b: 65 };
+    return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) }
+                  : { r: 0, g: 255, b: 65 };
 }
 
 // ==================== BACKGROUND ====================
 
-let backgroundOffset = 0;
 let fogOffset = 0;
 
 function drawBackground() {
-    const gradient = ctx.createLinearGradient(0, 0, 0, CONFIG.HEIGHT);
-    gradient.addColorStop(0, '#0a0a2e');
-    gradient.addColorStop(0.5, '#16213e');
-    gradient.addColorStop(1, '#0f1419');
-    ctx.fillStyle = gradient;
+    const grad = ctx.createLinearGradient(0, 0, 0, CONFIG.HEIGHT);
+    grad.addColorStop(0, '#0a0a2e');
+    grad.addColorStop(0.5, '#16213e');
+    grad.addColorStop(1, '#0f1419');
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
 
     // Moon
-    const moonGlow = Math.sin(Date.now() * 0.0005) * 20 + 40;
+    const glow = Math.sin(Date.now() * 0.0005) * 20 + 40;
     ctx.fillStyle = '#ffff00';
     ctx.shadowColor = '#ffff00';
-    ctx.shadowBlur = moonGlow;
+    ctx.shadowBlur = glow;
     ctx.beginPath();
     ctx.arc(700, 80, 30, 0, Math.PI * 2);
     ctx.fill();
@@ -357,11 +292,7 @@ function drawBackground() {
         ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
     }
 
-    // Decorative elements
-    drawDecorativeElements();
-}
-
-function drawDecorativeElements() {
+    // Trees
     ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
     for (let i = 0; i < 3; i++) {
         ctx.fillRect(20 + i * 60, 400, 30, 200);
@@ -394,8 +325,8 @@ function update() {
     player.update();
 
     if (Date.now() - lastSpawnTime > CONFIG.SPAWN_RATE) {
-        const gapStart = Math.random() * (CONFIG.HEIGHT - CONFIG.PIPE_GAP - 100) + 50;
-        obstacles.push(new Obstacle(CONFIG.WIDTH, gapStart));
+        const gap = Math.random() * (CONFIG.HEIGHT - CONFIG.PIPE_GAP - 100) + 50;
+        obstacles.push(new Obstacle(CONFIG.WIDTH, gap));
         lastSpawnTime = Date.now();
     }
 
@@ -409,13 +340,8 @@ function update() {
         return !o.isOffScreen();
     });
 
-    if (player.y + player.height / 2 > CONFIG.HEIGHT) {
-        endGame();
-    }
-    obstacles.forEach((o) => {
-        if (o.checkCollision(player)) endGame();
-    });
-
+    if (player.y + player.height / 2 > CONFIG.HEIGHT) endGame();
+    obstacles.forEach((o) => { if (o.checkCollision(player)) endGame(); });
     updateUI();
 }
 
@@ -427,7 +353,7 @@ function gameLoop() {
     requestAnimationFrame(gameLoop);
 }
 
-// ==================== GAME FUNCTIONS ====================
+// ==================== GAME CONTROL ====================
 
 function startGame() {
     gameState.isRunning = true;
@@ -466,26 +392,22 @@ function updateUI() {
 // ==================== LEADERBOARD ====================
 
 function updateLeaderboard(score) {
-    let leaderboard = localStorage.getItem('leaderboard')
-        ? JSON.parse(localStorage.getItem('leaderboard'))
-        : [];
-    leaderboard.push(score);
-    leaderboard.sort((a, b) => b - a);
-    leaderboard = leaderboard.slice(0, 5);
-    localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
+    let lb = localStorage.getItem('leaderboard') ? JSON.parse(localStorage.getItem('leaderboard')) : [];
+    lb.push(score);
+    lb.sort((a, b) => b - a);
+    lb = lb.slice(0, 5);
+    localStorage.setItem('leaderboard', JSON.stringify(lb));
 }
 
 function displayLeaderboard() {
-    const leaderboard = localStorage.getItem('leaderboard')
-        ? JSON.parse(localStorage.getItem('leaderboard'))
-        : [];
+    const lb = localStorage.getItem('leaderboard') ? JSON.parse(localStorage.getItem('leaderboard')) : [];
     const el = document.getElementById('leaderboard');
     el.innerHTML = '';
-    if (leaderboard.length === 0) {
-        el.innerHTML = '<p style="color: #999; padding: 20px;">No scores yet!</p>';
+    if (lb.length === 0) {
+        el.innerHTML = '<div style="color: #999; padding: 15px; font-size: 0.85rem;">No scores yet. Start playing!</div>';
         return;
     }
-    leaderboard.forEach((score, i) => {
+    lb.forEach((score, i) => {
         const entry = document.createElement('div');
         entry.className = 'leaderboard-entry';
         entry.innerHTML = `<span class="leaderboard-rank">#${i + 1}</span><span class="leaderboard-score">${score} pts</span>`;
@@ -523,20 +445,20 @@ function displayShop() {
     });
 }
 
-function handleSkinAction(skinKey, isOwned) {
+function handleSkinAction(key, isOwned) {
     if (isOwned) {
-        gameState.selectedSkin = skinKey;
-        localStorage.setItem('selectedSkin', skinKey);
+        gameState.selectedSkin = key;
+        localStorage.setItem('selectedSkin', key);
         displayShop();
     } else {
-        const price = SKINS[skinKey].price;
+        const price = SKINS[key].price;
         if (gameState.walletCoins >= price) {
             gameState.walletCoins -= price;
-            gameState.ownedSkins.push(skinKey);
-            gameState.selectedSkin = skinKey;
+            gameState.ownedSkins.push(key);
+            gameState.selectedSkin = key;
             localStorage.setItem('walletCoins', gameState.walletCoins);
             localStorage.setItem('ownedSkins', JSON.stringify(gameState.ownedSkins));
-            localStorage.setItem('selectedSkin', skinKey);
+            localStorage.setItem('selectedSkin', key);
             displayShop();
         } else {
             alert('❌ Not enough coins! Keep playing to earn more.');
@@ -547,12 +469,7 @@ function handleSkinAction(skinKey, isOwned) {
 // ==================== AUDIO ====================
 
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-const sounds = {
-    flap: { freq: 800, dur: 0.1 },
-    coin: { freq: 1200, dur: 0.15 },
-    score: { freq: 600, dur: 0.2 },
-    death: { freq: 300, dur: 0.3 },
-};
+const sounds = { flap: { f: 800, d: 0.1 }, coin: { f: 1200, d: 0.15 }, score: { f: 600, d: 0.2 }, death: { f: 300, d: 0.3 } };
 
 function playSound(name) {
     if (!sounds[name]) return;
@@ -561,14 +478,14 @@ function playSound(name) {
     const gain = audioCtx.createGain();
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-    osc.frequency.value = s.freq;
+    osc.frequency.value = s.f;
     gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + s.dur);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + s.d);
     osc.start(audioCtx.currentTime);
-    osc.stop(audioCtx.currentTime + s.dur);
+    osc.stop(audioCtx.currentTime + s.d);
 }
 
-// ==================== EVENT LISTENERS ====================
+// ==================== EVENTS ====================
 
 document.getElementById('startBtn').addEventListener('click', startGame);
 document.getElementById('restartBtn').addEventListener('click', () => {
@@ -599,18 +516,11 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-canvas.addEventListener('click', () => {
-    if (gameState.isRunning) player.flap();
-});
-
-document.addEventListener('touchstart', () => {
-    if (gameState.isRunning) player.flap();
-});
+canvas.addEventListener('click', () => { if (gameState.isRunning) player.flap(); });
+document.addEventListener('touchstart', () => { if (gameState.isRunning) player.flap(); });
 
 // ==================== INIT ====================
 
-canvas.width = CONFIG.WIDTH;
-canvas.height = CONFIG.HEIGHT;
 displayLeaderboard();
 document.getElementById('startHighScore').textContent = gameState.highScore;
 document.getElementById('startWallet').textContent = gameState.walletCoins;

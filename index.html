@@ -8,21 +8,17 @@
 </head>
 <body>
     <div class="container">
-        <!-- Game Canvas -->
-        <canvas id="gameCanvas"></canvas>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
 
-        <!-- HUD (During Game) -->
+        <!-- HUD -->
         <div class="hud" id="hud">
             <div class="hud-item">
-                <span class="hud-label">Score:</span>
+                <span class="hud-label">Score</span>
                 <span class="hud-value" id="score">0</span>
             </div>
             <div class="hud-item">
-                <span class="hud-label">Coins:</span>
+                <span class="hud-label">Coins</span>
                 <span class="hud-value" id="coins">0</span>
-            </div>
-            <div class="hud-item">
-                <span class="hud-label" id="fps">FPS: 60</span>
             </div>
         </div>
 
@@ -33,9 +29,9 @@
                 <p class="subtitle">Don't hit the spooky obstacles!</p>
 
                 <div class="info-box">
-                    <p>🎮 <strong>Controls:</strong></p>
-                    <p>Press SPACEBAR or CLICK to flap!</p>
-                    <p>Survive as long as you can and earn coins! 💰</p>
+                    <p>🎮 <strong>Press SPACEBAR or CLICK to FLAP!</strong></p>
+                    <p>💀 Avoid the obstacles and survive as long as you can</p>
+                    <p>💰 Collect coins to unlock new bat skins!</p>
                 </div>
 
                 <div class="stats-container">
@@ -99,15 +95,6 @@
                 <div id="skinsGrid" class="skins-grid"></div>
 
                 <button class="btn btn-secondary" id="backBtn">← BACK</button>
-            </div>
-        </div>
-
-        <!-- Leaderboard Screen (Hidden but functional) -->
-        <div class="screen" id="leaderboardScreen">
-            <div class="screen-content">
-                <h1 class="title">🏆 LEADERBOARD 🏆</h1>
-                <div id="leaderboardFull"></div>
-                <button class="btn btn-secondary" id="leaderboardBackBtn">← BACK</button>
             </div>
         </div>
     </div>
