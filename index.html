@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎃 Skeleton Flappy - Halloween Game 👻</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Game Canvas -->
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- HUD (During Game) -->
+        <div class="hud" id="hud">
+            <div class="hud-item">
+                <span class="hud-label">Score:</span>
+                <span class="hud-value" id="score">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">Coins:</span>
+                <span class="hud-value" id="coins">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label" id="fps">FPS: 60</span>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div class="screen active" id="startScreen">
+            <div class="screen-content">
+                <h1 class="title">🎃 SKELETON FLAPPY 👻</h1>
+                <p class="subtitle">Don't hit the spooky obstacles!</p>
+
+                <div class="info-box">
+                    <p>🎮 <strong>Controls:</strong></p>
+                    <p>Press SPACEBAR or CLICK to flap!</p>
+                    <p>Survive as long as you can and earn coins! 💰</p>
+                </div>
+
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <span class="stat-label">High Score</span>
+                        <span class="stat-value" id="startHighScore">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Wallet</span>
+                        <span class="stat-value" id="startWallet">0</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="startBtn">🎮 START GAME</button>
+                <button class="btn btn-secondary" id="shopBtn">🛍️ SHOP</button>
+
+                <div class="leaderboard-preview">
+                    <h3>🏆 TOP SCORES 🏆</h3>
+                    <div id="leaderboard"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div class="screen" id="gameOverScreen">
+            <div class="screen-content">
+                <h1 class="game-over-title">💀 GAME OVER 💀</h1>
+
+                <div class="results">
+                    <div class="result-item">
+                        <span class="result-label">Final Score</span>
+                        <span class="result-value" id="finalScore">0</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">High Score</span>
+                        <span class="result-value" id="highScoreDisplay">0</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Coins Earned</span>
+                        <span class="result-value" id="coinsEarned">0</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button class="btn btn-primary" id="restartBtn">🔄 PLAY AGAIN</button>
+                    <button class="btn btn-secondary" id="menuBtn">🏠 MAIN MENU</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shop Screen -->
+        <div class="screen" id="shopScreen">
+            <div class="screen-content">
+                <h1 class="title">🛍️ BAT SKINS SHOP 🛍️</h1>
+
+                <div class="wallet-display">
+                    <span class="wallet-label">💰 Wallet:</span>
+                    <span class="wallet-value" id="walletCoins">0</span>
+                </div>
+
+                <div id="skinsGrid" class="skins-grid"></div>
+
+                <button class="btn btn-secondary" id="backBtn">← BACK</button>
+            </div>
+        </div>
+
+        <!-- Leaderboard Screen (Hidden but functional) -->
+        <div class="screen" id="leaderboardScreen">
+            <div class="screen-content">
+                <h1 class="title">🏆 LEADERBOARD 🏆</h1>
+                <div id="leaderboardFull"></div>
+                <button class="btn btn-secondary" id="leaderboardBackBtn">← BACK</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
